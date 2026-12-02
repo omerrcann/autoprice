@@ -1,0 +1,100 @@
+{
+  "veri": {
+    "ilan": 949,
+    "donanim": 502
+  },
+  "cv": "RepeatedKFold(n_splits=5, n_repeats=3)",
+  "secilen_model": "Ridge (log fiyat)",
+  "sonuclar": {
+    "Baseline: medyan fiyat": {
+      "RMSE": {
+        "mean": 650820.8359,
+        "std": 65534.0117
+      },
+      "MAE": {
+        "mean": 434268.9194,
+        "std": 23318.7808
+      },
+      "MAPE": {
+        "mean": 0.4757,
+        "std": 0.0322
+      },
+      "R2": {
+        "mean": -0.0527,
+        "std": 0.0201
+      }
+    },
+    "Ridge (log fiyat)": {
+      "RMSE": {
+        "mean": 252465.0551,
+        "std": 54634.4337
+      },
+      "MAE": {
+        "mean": 140101.3861,
+        "std": 16965.0066
+      },
+      "MAPE": {
+        "mean": 0.1337,
+        "std": 0.0096
+      },
+      "R2": {
+        "mean": 0.8395,
+        "std": 0.051
+      }
+    },
+    "Random Forest (ilk versiyon)": {
+      "RMSE": {
+        "mean": 269681.9255,
+        "std": 48929.8457
+      },
+      "MAE": {
+        "mean": 159017.4263,
+        "std": 14487.9939
+      },
+      "MAPE": {
+        "mean": 0.1554,
+        "std": 0.0094
+      },
+      "R2": {
+        "mean": 0.8167,
+        "std": 0.0521
+      }
+    },
+    "Random Forest (log fiyat + nadir gruplama)": {
+      "RMSE": {
+        "mean": 305674.71,
+        "std": 54854.8379
+      },
+      "MAE": {
+        "mean": 170294.1101,
+        "std": 16405.9957
+      },
+      "MAPE": {
+        "mean": 0.1604,
+        "std": 0.0099
+      },
+      "R2": {
+        "mean": 0.7656,
+        "std": 0.062
+      }
+    },
+    "HistGradientBoosting (log fiyat)": {
+      "RMSE": {
+        "mean": 259847.8082,
+        "std": 42831.8431
+      },
+      "MAE": {
+        "mean": 145120.3882,
+        "std": 12976.7459
+      },
+      "MAPE": {
+        "mean": 0.1393,
+        "std": 0.0083
+      },
+      "R2": {
+        "mean": 0.8298,
+        "std": 0.0454
+      }
+    }
+  }
+}

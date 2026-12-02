@@ -94,11 +94,32 @@ Feature Engineering sonrasında model performansında önemli bir iyileşme elde
 
 Bu sonuçlarla modelin fiyat değişkenliğini açıklama kapasitesi önemli ölçüde artırılmıştır.
 
+#### Çapraz Doğrulama ile Yeniden Değerlendirme
+
+Yukarıdaki sonuçlar tek bir rastgele train/test bölmesinden (190 test ilanı) geliyordu. 949 ilanlık küçük bir veride bu tek sayı şansa çok bağlı. Bu yüzden modelleri **tekrarlı 5-fold çapraz doğrulama** ile (5 kat × 3 tekrar = 15 farklı test seti) yeniden karşılaştırdım ve bir **baseline** ekledim:
+
+| Model | R² | MAE | RMSE | Yüzde hata (MAPE) |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline: medyan fiyat | -0.053 ± 0.020 | 434,269 TL | 650,821 TL | %47.6 |
+| Ridge (log fiyat) ✅ | 0.840 ± 0.051 | 140,101 TL | 252,465 TL | %13.4 |
+| Random Forest (ilk versiyon) | 0.817 ± 0.052 | 159,017 TL | 269,682 TL | %15.5 |
+| Random Forest (log fiyat + nadir gruplama) | 0.766 ± 0.062 | 170,294 TL | 305,675 TL | %16.0 |
+| HistGradientBoosting (log fiyat) | 0.830 ± 0.045 | 145,120 TL | 259,848 TL | %13.9 |
+
+Bu karşılaştırmadan çıkanlar:
+
+* **Baseline şart:** Herkese medyan fiyatı söyleyen model ~%48 hata yapıyor. Diğer modellerin gerçekten bir şey öğrendiği ancak bununla kıyaslanınca görülüyor.
+* **Tek bölme yanıltıcıydı:** İlk Random Forest, tek bölmede R² 0.737 almıştı. 15 test setinin ortalamasında **0.817** alıyor.
+* **Basit model kazandı:** Fiyatın logaritması üzerinde kurulan **Ridge regresyon** en düşük hatayı verdi (R² **0.840**, ortalama **%13.4** hata). Araç fiyatı yaşla ve kilometreyle *yüzdesel* düştüğü için log ölçekte ilişki neredeyse doğrusal. Model dosyası da 9.6 MB'tan birkaç KB'a indi.
+* **Nadir donanımlar:** 502 farklı donanımın 328'i veride tek bir kez geçiyor. 5'ten az görülen değerler tek bir "nadir" kategoride toplandı, böylece model tek ilanları ezberlemiyor ve uygulamada görülmemiş bir değer gelince hata vermiyor.
+
+Not: Model seçimi aynı CV sonuçlarına bakarak yapıldığı için tablodaki skor hafif iyimser olabilir. Daha sağlam bir değerlendirme için ayrı bir test seti ya da iç içe (nested) CV gerekir.
+
 ---
 
 ### 4. İnteraktif Web Arayüzü — Streamlit
 
-Eğitilen **Random Forest Regressor** modeli `joblib` kullanılarak `.pkl` formatında kaydedildi ve **Streamlit** tabanlı bir web uygulamasına entegre edildi.
+Seçilen model, kodlama adımlarıyla birlikte tek bir **scikit-learn Pipeline** olarak `model.joblib` dosyasına kaydedildi ve **Streamlit** tabanlı bir web uygulamasına entegre edildi. Uygulama ham girdiyi doğrudan modele veriyor; tahminin yanında modelin tipik hata payıyla bir aralık da gösteriliyor.
 
 Uygulamada:
 
@@ -145,10 +166,10 @@ Feature Engineering
 One-Hot Encoding
      │
      ▼
-Random Forest Regressor
+Tekrarlı 5-fold CV ile model seçimi
      │
      ▼
-Model (.pkl)
+Pipeline (model.joblib)
      │
      ▼
 Streamlit Web Application
@@ -164,14 +185,19 @@ Estimated Vehicle Price
 ### 1. Repoyu Klonlayın
 
 ```bash
-git clone https://github.com/omerrcann/AutoPrice-Predictor.git
-cd AutoPrice-Predictor
+git clone https://github.com/omerrcann/autoprice.git
+cd autoprice
 ```
 
 ### 2. Gerekli Kütüphaneleri Yükleyin
 
 ```bash
-pip install pandas numpy scikit-learn selenium webdriver-manager streamlit joblib
+pip install -r requirements.txt
+
+# Modeli yeniden eğitmek ve CV sonuçlarını üretmek için:
+python model_training.py
+
+# Veriyi yeniden toplamak için (ayrıca): pip install selenium webdriver-manager
 ```
 
 ### 3. Web Uygulamasını Başlatın
@@ -186,13 +212,17 @@ Uygulama başlatıldıktan sonra Streamlit tarafından sağlanan lokal adres üz
 
 ## 📊 Model Performansı
 
-Final modelinin elde ettiği sonuçlar:
+Seçilen model: **Ridge (log fiyat)** (tekrarlı 5-fold CV, 15 test seti ortalaması)
 
-**R² Score:** `0.737`
+**R² Score:** `0.840 ± 0.051`
 
-**RMSE:** `323.025 TL`
+**MAE:** `140,101 TL` · **Ortalama yüzde hata:** `%13.4`
 
-Model, kullanılan veri seti ve özellikler kapsamında araç fiyatlarındaki varyansın yaklaşık **%73,7'sini** açıklayabilmektedir.
+Tüm modellerin sonuçları `reports/metrics.json` dosyasında.
+
+## ⚖️ Veri Toplama Notu
+
+Veriler eğitim amaçlı, düşük hızda (sayfa başına birkaç saniye bekleyerek) toplandı. Scraper'ı yeniden çalıştırmadan önce sitenin kullanım koşullarını ve `robots.txt` dosyasını kontrol etmek gerekir.
 
 ---
 
